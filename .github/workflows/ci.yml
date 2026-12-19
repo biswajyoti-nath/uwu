@@ -1,0 +1,19 @@
+name: Linux CLI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y zsh
+      - run: cargo fmt --check
+      - run: cargo build --offline --release
+      - name: Test a freshly compiled executable
+        run: |
+          cp target/release/uwu bin/uwu
+          sha256sum bin/uwu > SHA256SUMS
+          sh tests/check.sh

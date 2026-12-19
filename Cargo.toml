@@ -1,0 +1,13 @@
+[package]
+name = "uwu"
+version = "1.2.0"
+edition = "2021"
+description = "A pocket radio host for your terminal commands and sudo prompts"
+categories = ["command-line-utilities"]
+keywords = ["terminal", "cli", "linux", "sudo", "uwu"]
+rust-version = "1.85"
+[profile.release]
+strip = true
+opt-level = "s"
+
+[dependencies]
