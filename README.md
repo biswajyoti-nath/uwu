@@ -18,7 +18,35 @@ UWU_MODE=metal ./bin/uwu --cheer true
 
 The first example deliberately returns exit code 1. Prefer to build it yourself? Run `cargo run --offline -- --cheer true` with Rust 1.85 or newer.
 
-## Rescue your last typo
+## Ask nicely
+
+After installing v1.3, open a fresh Zsh or Bash terminal. Try this in a Git repository.
+
+```console
+$ gti statos
+zsh: command not found: gti
+$ pwease
+  pwease  →  git status
+On branch main
+```
+
+No prefix needed. Change hosts with `uwu --mode british` and use `heavens` after the next typo. Run `uwu --word` to see your current word.
+
+| Host | Retry word |
+| --- | --- |
+| Catgirl (uwu) or tsundere | `pwease` |
+| Gentleman (british) | `heavens` |
+| Alastor | `encore` |
+| Espresso | `refill` |
+| Cosmos | `relaunch` |
+| Metal | `again` |
+| Tiny | `meep` |
+
+Type the word alone immediately after a failure. It checks the previous exit status and reads one line from interactive shell history. Disabled, filtered or shared history can omit the failed line or supply an older one. Only use this with reliable history. The helper does not save a copy. Existing aliases and commands keep their names.
+
+Simple queries such as `git status --short` run immediately. Other recognized corrections, including `git add` and `cargo build`, ask for confirmation. Set `export UWU_REVIEW=1` to confirm every retry. Commands run as your user with their normal program behavior. The helper never adds sudo or evaluates shell code. Quoting, pipes, redirects, substitutions and ambiguous typos fall outside this shortcut. Use the optional Zsh editor below for manual review.
+
+## Suggest a fix without running it
 
 ```console
 $ uwu --fix gti statsu
@@ -87,15 +115,15 @@ The binary replaces its process with /usr/bin/sudo or /bin/sudo, passing a custo
 
 ## Shell setup and removal
 
-The command is a standalone executable at ~/.local/bin/uwu. Any Linux shell that launches native programs can use that path. No plugin manager needed. If ~/.local/bin is already on PATH, setup skips startup edits. Otherwise it checks the parent process and SHELL, and adds a marked PATH line for recognized shells. Zsh uses .zshrc, Bash uses .bashrc, Fish uses conf.d, Nu uses config.nu, csh/tcsh use their rc files and basic login shells use .profile. A new login may be needed. File managers may expose only your login shell. Custom config paths, linked dotfiles or unfamiliar shells may need manual PATH setup. An old alias or function named uwu can shadow the binary. Remove that definition or call the full path.
+The command is a standalone executable at ~/.local/bin/uwu. Any Linux shell that launches native programs can use that path. No plugin manager needed. Setup adds a marked retry helper line to detected Zsh and Bash startup files even when ~/.local/bin is already on PATH. Otherwise it checks the parent process and SHELL, and adds a marked PATH line for recognized shells. Zsh uses .zshrc, Bash uses .bashrc, Fish uses conf.d, Nu uses config.nu, csh/tcsh use their rc files and basic login shells use .profile. A new login may be needed. File managers may expose only your login shell. Custom config paths, linked dotfiles or unfamiliar shells may need manual PATH setup. An old alias or function named uwu can shadow the binary. Remove that definition or call the full path.
 
-Run `sh Uninstall.sh` from this folder to remove the installed binary and marked PATH entries. Settings are retained, and backups in ~/.local/share/uwu-radio are retained. Setup never needs sudo. Keep the extracted folder for removal. The checksum detects accidental binary damage.
+Run `sh Uninstall.sh` from this folder to remove the installed binary and marked PATH and retry entries. Settings are retained, and backups in ~/.local/share/uwu-radio are retained. Setup never needs sudo. Keep the extracted folder for removal. The checksum detects accidental binary damage.
 
 ## Source and checks
 
 The bundled binary targets x86_64-unknown-linux-musl. For a local Linux build with Rust 1.85+ use `cargo build --release --offline` and run `./target/release/uwu --demo`. No external crates. On other architectures use the native Cargo build directly. The bundled installer targets x86-64 only.
 
-Run `sh tests/check.sh` as a normal user with Bash, Zsh, Dash and GNU coreutils. It uses a temporary home. With rustc available it also builds a temporary test version pointing at a fake sudo to check quoting and exit codes without elevation.
+Run `python3 tests/interactive.py` with pexpect to test both interactive shells. Run `sh tests/check.sh` as a normal user with Bash, Zsh, Dash and GNU coreutils. It uses a temporary home. With rustc available it also builds a temporary test version pointing at a fake sudo to check quoting and exit codes without elevation.
 
 ## Pitch a guest host
 

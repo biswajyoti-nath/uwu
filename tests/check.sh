@@ -15,11 +15,17 @@ sh Install.sh
 test "$(grep -c radio-uwu-path "$HOME/.zshrc")" = 1
 zsh -f -c '. ~/.zshrc; uwu --version'
 export PATH="$HOME/.local/bin:$PATH"
-for shell in zsh bash dash sh; do "$shell" -c 'uwu --version' | grep 1.2; done
+for shell in zsh bash dash sh; do "$shell" -c 'uwu --version' | grep 1.3; done
 for mode in catgirl tsundere gentleman espresso cosmos metal tiny alastor; do
     uwu --mode "$mode"
     uwu --demo 2>&1 | grep "$mode"
 done
+test "$(uwu --word)" = encore
+uwu --mode uwu
+test "$(uwu --word)" = pwease
+uwu --mode british
+test "$(uwu --word)" = heavens
+uwu --mode alastor
 uwu --theme rose
 uwu --radio
 uwu --pet play
@@ -58,7 +64,7 @@ echo unrelated > "$HOME/.local/bin/uwu"
 if sh Install.sh; then exit 1; fi
 grep unrelated "$HOME/.local/bin/uwu"
 if command -v rustc >/dev/null; then
-    cp src/fix.rs "$tmp/fix.rs"
+    cp src/fix.rs src/retry.rs "$tmp/"
     rustc --edition 2021 --test src/main.rs -o "$tmp/unit"
     "$tmp/unit"
     # Substitute the system path in a temporary test build only.

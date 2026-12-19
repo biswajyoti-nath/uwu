@@ -1,4 +1,5 @@
 mod fix;
+mod retry;
 // Radio UwU. All command arguments stay as OS strings until a local option needs text.
 use std::{
     env,
@@ -194,7 +195,7 @@ fn run() -> R {
     let banner = || {
         eprintln!(
             "{}\n  {}  /  {}  /  {} min focused",
-            paint("  /ᐠ｡ꞈ｡ᐟ\\   RADIO UWU   •   1.2.0", t.1),
+            paint("  /ᐠ｡ꞈ｡ᐟ\\   RADIO UWU   •   1.3.0", t.1),
             m.0,
             t.0,
             read(&d, "minutes").parse::<u64>().unwrap_or(0)
@@ -206,7 +207,7 @@ fn run() -> R {
             banner();
             eprintln!(
                 "
-  FIX      --fix [CMD [SUB]]     suggest a typo fix or recall the last hint\n  PLAY     --cheer CMD [ARGS]    react to a command without elevation\n           --react CODE          preview a reaction to an exit code\n           --card                share Chibi’s scorecard\n  POWER    uwu COMMAND [ARGS]    run through system sudo
+  FIX      --word                show the active shell retry word\n           --fix [CMD [SUB]]     suggest a typo fix or recall the last hint\n  PLAY     --cheer CMD [ARGS]    react to a command without elevation\n           --react CODE          preview a reaction to an exit code\n           --card                share Chibi’s scorecard\n  POWER    uwu COMMAND [ARGS]    run through system sudo
            uwu -- COMMAND ...    force command interpretation
            uwu --demo            preview without sudo
   STUDIO   --menu                interactive lounge (no sudo)\n           --mode [NAME]         list or save a personality
@@ -223,6 +224,8 @@ fn run() -> R {
   Tip: uwu --pet play   •   uwu --mode alastor"
             )
         }
+        "--retry" => retry::run(m.0, arg(1), arg(2))?,
+        "--word" => println!("{}", retry::word(m.0)),
         "--fix" => fix::show(&d, &args[1..])?,
         "--cheer" => cheer(&d, &args[1..], m.0, t.1)?,
         "fix" | "cheer" | "help" | "menu" | "mode" | "pet" | "radio" | "card" | "demo" => {
@@ -242,9 +245,15 @@ fn run() -> R {
             t.1,
         ),
         "--menu" => menu()?,
-        "--version" => println!("uwu 1.2.0"),
+        "--version" => println!("uwu 1.3.0"),
         "--mode" | "--theme" => {
             let key = &arg(0)[2..];
+            let choice = match (key, arg(1)) {
+                ("mode", "uwu") => "catgirl",
+                ("mode", "british") => "gentleman",
+                ("mode", "tsudere") => "tsundere",
+                _ => arg(1),
+            };
             let names: Vec<_> = if key == "mode" {
                 MODES.iter().map(|x| x.0).collect()
             } else {
@@ -253,9 +262,12 @@ fn run() -> R {
             if args.len() == 1 {
                 banner();
                 println!("{}", names.join("  "))
-            } else if args.len() == 2 && names.contains(&arg(1)) {
-                save(&d, key, arg(1))?;
-                println!("Saved {key} • {}", arg(1))
+            } else if args.len() == 2 && names.contains(&choice) {
+                save(&d, key, choice)?;
+                println!("Saved {key} • {choice}");
+                if key == "mode" {
+                    println!("Retry word • {}", retry::word(choice))
+                }
             } else {
                 return Err(names.join(" | "));
             }

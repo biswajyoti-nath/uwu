@@ -32,12 +32,12 @@ if [ "$#" -gt 0 ]; then
     for entry in "$state"/rc-????????????????; do
         [ -f "$entry" ] || continue
         rc=$(cat "$entry")
-        if [ -f "$rc" ] && [ ! -L "$rc" ] && grep -Fq "$tag" "$rc"; then
-            sed -i '/# radio-uwu-path-v1$/d' "$rc"
+        if [ -f "$rc" ] && [ ! -L "$rc" ] && grep -Eq "radio-uwu-(path|retry)-v1" "$rc"; then
+            sed -i '/# radio-uwu-path-v1$/d; /# radio-uwu-retry-v1$/d' "$rc"
             if [ ! -s "$rc" ] && [ -e "$entry.new" ]; then rm "$rc"; fi
         fi
     done
-    rm -f "$state/hash"
+    rm -f "$state/hash" "$state/retry.sh"
     trap - EXIT
     notify 'Radio UwU removed. Your settings, Chibi and shell backups were kept.'
     exit
@@ -68,12 +68,11 @@ add_path(){
     entry="$state/rc-$(printf %s "$rc" | sha256sum | cut -c1-16)"
     printf '%s\n' "$rc" > "$entry"
     if [ -f "$rc" ]; then
-        rm -f "$entry.new"
-        cp -p "$rc" "$state/backup-$(date +%s)-$(basename "$rc")"
+        cp -p "$rc" "$state/backup-$(date +%s%N)-$(basename "$rc")"
         if [ -s "$rc" ] && [ -n "$(tail -c1 "$rc")" ]; then printf '\n' >> "$rc"; fi
     else touch "$entry.new"; fi
     printf '%s %s\n' "$line" "$tag" >> "$rc"
-    printf 'Added PATH to %s\n' "$rc"
+    printf 'Updated to %s\n' "$rc"
 }
 case ":$PATH:" in
     *":$dir:"*) : ;;
@@ -94,6 +93,15 @@ case ":$PATH:" in
     done
     if [ "$known" = no ]; then note="Add $dir to PATH or use $exe --demo"; fi;;
 esac
+install -m 600 integrations/retry.sh "$state/retry.sh"
+tag='# radio-uwu-retry-v1'
+hook='[ ! -r "$HOME/.local/share/uwu-radio/retry.sh" ] || . "$HOME/.local/share/uwu-radio/retry.sh"'
+for shell in "$parent" "$login"; do
+    case "$shell" in
+        zsh) add_path "${ZDOTDIR:-$HOME}/.zshrc" "$hook";;
+        bash) add_path "$HOME/.bashrc" "$hook";;
+    esac
+done
 trap - EXIT
 notify "Radio UwU installed • $detected
 $note

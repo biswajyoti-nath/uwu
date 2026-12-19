@@ -1,3 +1,9 @@
+# 1.3.0 • Ask nicely
+
+- Retry simple typos from Bash and Zsh with a word picked by your host.
+- Use --word to see your current word and UWU_REVIEW=1 to confirm every correction.
+- Added interactive shell tests for corrections, confirmation and exit status.
+
 # 1.2.0 • Second chance
 
 - Added --fix, offline suggestions for failed --cheer commands and an optional Zsh edit shortcut.
