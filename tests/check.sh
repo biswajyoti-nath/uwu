@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+# Keep rustup connected to the real toolchain while testing a disposable HOME.
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp/test home" SHELL=/bin/zsh
