@@ -34,11 +34,11 @@ def check_retries(shell):
 
 
 def check_fish_editor(shell):
-    shell.send("ecoh keep these arguments")
+    shell.send("ecoh keep  these arguments")
     shell.send("\x18u")
-    shell.expect_exact(PROMPT + "echo keep these arguments")
+    shell.expect_exact(PROMPT + "echo keep  these arguments")
     shell.sendline()
-    shell.expect(r"\r\n\r?keep these arguments\r\n")
+    shell.expect_exact("keep these arguments\r\n")
     shell.expect_exact(PROMPT)
 
     check_command(shell, "gti statos --short", UNKNOWN_COMMAND)
