@@ -37,7 +37,7 @@ if [ "$#" -gt 0 ]; then
             if [ ! -s "$rc" ] && [ -e "$entry.new" ]; then rm "$rc"; fi
         fi
     done
-    rm -f "$state/hash" "$state/retry.sh"
+    rm -f "$state/hash" "$state/retry.sh" "$state/retry.fish"
     trap - EXIT
     notify 'Radio UwU removed. Your settings, Chibi and shell backups were kept.'
     exit
@@ -83,7 +83,7 @@ case ":$PATH:" in
         case "$shell" in
         zsh) add_path "${ZDOTDIR:-$HOME}/.zshrc" "$posix";;
         bash) add_path "$HOME/.bashrc" "$posix";;
-        fish) add_path "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/radio-uwu.fish" 'fish_add_path --path --append "$HOME/.local/bin"';;
+        fish) : ;; # The Fish hook below also sets PATH.
         nu) add_path "${XDG_CONFIG_HOME:-$HOME/.config}/nushell/config.nu" 'if ($env.HOME | path join ".local" "bin") not-in $env.PATH { $env.PATH = ($env.PATH | append ($env.HOME | path join ".local" "bin")) }';;
         tcsh|csh) add_path "$HOME/.$shell"rc 'set path = ( $path "$HOME/.local/bin" )';;
         sh|dash|ksh|ksh93|ash) add_path "$HOME/.profile" "$posix"; note="Log out and back in or use $exe --demo";;
@@ -94,12 +94,14 @@ case ":$PATH:" in
     if [ "$known" = no ]; then note="Add $dir to PATH or use $exe --demo"; fi;;
 esac
 install -m 600 integrations/retry.sh "$state/retry.sh"
+install -m 600 integrations/retry.fish "$state/retry.fish"
 tag='# radio-uwu-retry-v1'
 hook='[ ! -r "$HOME/.local/share/uwu-radio/retry.sh" ] || . "$HOME/.local/share/uwu-radio/retry.sh"'
 for shell in "$parent" "$login"; do
     case "$shell" in
         zsh) add_path "${ZDOTDIR:-$HOME}/.zshrc" "$hook";;
         bash) add_path "$HOME/.bashrc" "$hook";;
+        fish) add_path "${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/radio-uwu.fish" 'test ! -r "$HOME/.local/share/uwu-radio/retry.fish"; or source "$HOME/.local/share/uwu-radio/retry.fish"';;
     esac
 done
 trap - EXIT

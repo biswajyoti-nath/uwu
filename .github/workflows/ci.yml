@@ -9,12 +9,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y zsh python3-pexpect
+      - run: sudo apt-get update && sudo apt-get install -y fish zsh python3-pexpect
       - run: cargo fmt --check
       - run: cargo build --offline --release
       - name: Test a freshly compiled executable
         run: |
           cp target/release/uwu bin/uwu
-          sha256sum bin/uwu integrations/retry.sh > SHA256SUMS
+          sha256sum bin/uwu integrations/retry.sh integrations/retry.fish > SHA256SUMS
           sh tests/check.sh
           /usr/bin/python3 tests/interactive.py
